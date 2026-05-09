@@ -9,3 +9,19 @@ __pycache__/
 
 # Docs
 site/
+generated-docs/
+
+# Data & Temp
+temp_uploads/
+backend/temp_uploads/
+auto_doc.db
+backend/auto_doc.db
+.env
+storage/
+backend/storage/
+
+# Python / Node (never commit local environments)
+backend/venv/
+venv/
+frontend/node_modules/
+frontend/.next/

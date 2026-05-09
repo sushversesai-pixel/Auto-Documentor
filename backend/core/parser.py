@@ -1,5 +1,5 @@
-# src/parser.py
 import ast
+from pathlib import Path
 
 class CodeParser(ast.NodeVisitor):
     """
@@ -50,3 +50,29 @@ class CodeParser(ast.NodeVisitor):
             self.current_class['methods'].append(function_info)
         else:
             self.symbols.append(function_info)
+
+    def extract(self, file_path: Path):
+        """Standard extraction interface for Python files using AST."""
+        try:
+            content = file_path.read_text(errors='ignore')
+            tree = ast.parse(content)
+            self.visit(tree)
+            
+            # Convert symbols to standard format
+            results = {
+                'classes': [s['name'] for s in self.symbols if s['type'] == 'class'],
+                'functions': [s['name'] for s in self.symbols if s['type'] == 'function'],
+                'file_name': file_path.name,
+                'language': 'Python',
+                'raw_metadata': self.symbols # Richer data for AI
+            }
+            return results
+        except Exception as e:
+            # Fallback or empty results on parse error
+            return {
+                'classes': [],
+                'functions': [],
+                'file_name': file_path.name,
+                'language': 'Python',
+                'error': str(e)
+            }

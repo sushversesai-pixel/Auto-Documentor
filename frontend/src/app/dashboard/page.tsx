@@ -1,200 +1,366 @@
-"use client";
+'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import ThemeToggle from '@/components/ThemeToggle';
+import { 
+  LayoutDashboard, 
+  FolderRoot, 
+  Settings, 
+  Upload, 
+  CheckCircle2, 
+  XCircle, 
+  ExternalLink,
+  AlertCircle,
+  Trash2,
+} from 'lucide-react';
+import { GithubIcon as Github } from '@/components/GithubIcon';
+
+interface HistoryItem {
+  id: number;
+  project_name: string;
+  site_slug: string;
+  status: string;
+  coverage: number;
+  created_at: string;
+}
+
+interface Stats {
+  total_repos: number;
+  avg_coverage: number;
+  total_tasks: number;
+}
 
 export default function Dashboard() {
-  const [inputType, setInputType] = useState<'file' | 'github'>('file');
-  const [apiKey, setApiKey] = useState('');
-  const [model, setModel] = useState('groq');
-  const [githubUrl, setGithubUrl] = useState('');
-  const [file, setFile] = useState<File | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<string | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [repoUrl, setRepoUrl] = useState('');
+  const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [stats, setStats] = useState<Stats>({ total_repos: 0, avg_coverage: 0, total_tasks: 0 });
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [showGuide, setShowGuide] = useState(false);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    fetchData();
+    // Check for token or error in URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get('token');
+    const error = urlParams.get('error');
+    
+    if (token) {
+      localStorage.setItem('gh_token', token);
+      window.history.replaceState({}, document.title, "/dashboard");
+    }
+    
+    if (error) {
+      setErrorMsg(decodeURIComponent(error));
+      window.history.replaceState({}, document.title, "/dashboard");
+    }
+  }, []);
+
+  const handleConnectGithub = () => {
+    window.location.href = 'http://localhost:8000/api/auth/login';
+  };
+
+  const fetchData = async () => {
     setLoading(true);
-    setResult(null);
-
     try {
-      let response;
-      if (inputType === 'file' && file) {
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('ai_model', model);
-        formData.append('api_key', apiKey);
-
-        response = await fetch('http://localhost:8000/api/upload', {
-          method: 'POST',
-          body: formData,
-        });
-      } else if (inputType === 'github' && githubUrl) {
-        response = await fetch('http://localhost:8000/api/github', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            repo_url: githubUrl,
-            ai_model: model,
-            api_key: apiKey
-          }),
-        });
-      }
-
-      if (response && response.ok) {
-        const data = await response.json();
-        setResult(data.documentation);
-      } else {
-        const error = response ? await response.json() : { detail: 'Unknown error' };
-        alert(`Error: ${error.detail}`);
-      }
-    } catch (err) {
-      alert("Failed to connect to the backend API.");
-      console.error(err);
+      const [historyRes, statsRes] = await Promise.all([
+        fetch('http://localhost:8000/api/history'),
+        fetch('http://localhost:8000/api/stats')
+      ]);
+      
+      if (historyRes.ok) setHistory(await historyRes.json());
+      if (statsRes.ok) setStats(await statsRes.json());
+    } catch (error) {
+      console.error("Failed to fetch dashboard data:", error);
     } finally {
       setLoading(false);
     }
   };
 
+  const handleDeleteTask = async (item: HistoryItem) => {
+    const ok = window.confirm(
+      `Delete documentation for “${item.project_name}”? This removes the generated site and this activity row. If it is the only build for that project, the stored clone or upload folder is removed as well.`
+    );
+    if (!ok) return;
+
+    setDeletingId(item.id);
+    setErrorMsg(null);
+    try {
+      const res = await fetch(`http://localhost:8000/api/tasks/${item.id}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        await fetchData();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setErrorMsg(
+          typeof data.detail === 'string'
+            ? data.detail
+            : 'Could not delete documentation.'
+        );
+      }
+    } catch {
+      setErrorMsg('Could not delete documentation.');
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleRepoSubmit = async () => {
+    if (!repoUrl) return;
+    setIsGenerating(true);
+    try {
+      const response = await fetch('http://localhost:8000/api/clone', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: repoUrl }),
+      });
+
+      if (response.ok) {
+        await fetchData();
+        setRepoUrl('');
+        alert('Repository cloned and documentation generated!');
+      } else {
+        const data = await response.json();
+        setErrorMsg(data.detail || 'Failed to process repository.');
+      }
+    } catch {
+      setErrorMsg('An error occurred during repository processing.');
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setIsGenerating(true);
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const response = await fetch('http://localhost:8000/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (response.ok) {
+        await fetchData(); // Refresh data
+        alert('Documentation generated successfully!');
+      } else {
+        alert('Failed to generate documentation.');
+      }
+    } catch (error) {
+      console.error("Upload failed:", error);
+      alert('An error occurred during upload.');
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="flex items-center justify-between p-6 border-b border-[var(--border)]">
-        <div className="flex items-center gap-4">
-          <Link href="/" className="font-bold text-xl tracking-tight hover:opacity-80">Auto-Documenter</Link>
-          <span className="text-[var(--border)]">|</span>
-          <span className="text-sm font-medium">Workspace</span>
+    <div className="dashboard-layout">
+      {/* Sidebar */}
+      <aside style={{ borderRight: '1px solid var(--border)', padding: 'var(--space-12) var(--space-8)', background: 'var(--surface)' }}>
+        <div style={{ fontWeight: 800, fontSize: '1.25rem', marginBottom: 'var(--space-20)', letterSpacing: '-0.03em' }}>
+          Auto<span style={{ color: 'var(--muted)' }}>Doc</span>
         </div>
-        <ThemeToggle />
-      </header>
+        <nav className="flex w-full" style={{ flexDirection: 'column', gap: 'var(--space-2)' }}>
+          <Link href="/dashboard" className="flex items-center gap-4 btn btn-primary w-full" style={{ justifyContent: 'flex-start' }}>
+            <LayoutDashboard size={20} /> Dashboard
+          </Link>
+          <Link href="/" className="flex items-center gap-4 btn btn-outline w-full" style={{ justifyContent: 'flex-start', border: 'none', color: 'var(--muted)' }}>
+            <FolderRoot size={20} /> Projects
+          </Link>
+          <button 
+            onClick={() => setShowGuide(!showGuide)}
+            className="flex items-center gap-4 btn btn-outline w-full" 
+            style={{ justifyContent: 'flex-start', border: 'none', color: 'var(--muted)' }}
+          >
+            <AlertCircle size={20} /> Usage Guide
+          </button>
+          <Link href="/" className="flex items-center gap-4 btn btn-outline w-full" style={{ justifyContent: 'flex-start', border: 'none', color: 'var(--muted)' }}>
+            <Settings size={20} /> Settings
+          </Link>
+        </nav>
+      </aside>
 
-      <main className="flex-1 p-6 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        {/* Controls Panel */}
-        <div className="lg:col-span-4 space-y-6">
-          <div className="minimal-card p-6">
-            <h2 className="font-semibold mb-4">Configuration</h2>
-            <div className="space-y-4">
+      {/* Main Content */}
+      <main style={{ padding: 'var(--space-16) var(--space-20)', maxWidth: '1600px', width: '100%', margin: '0 auto' }}>
+        <header className="flex justify-between items-baseline mb-20">
+          <div>
+            <h1 style={{ fontSize: '3rem', fontWeight: 800, letterSpacing: '-0.04em', marginBottom: 'var(--space-2)' }}>Overview</h1>
+            <p style={{ color: 'var(--muted)', fontSize: '1.1rem' }}>Manage and deploy your technical documentation engine.</p>
+          </div>
+          <button className="btn btn-outline" onClick={handleConnectGithub}>
+            <Github size={20} /> Connect GitHub
+          </button>
+        </header>
+
+        {showGuide && (
+          <section className="section" style={{ padding: 'var(--space-12)', background: 'var(--surface)' }}>
+            <h3 className="mb-8" style={{ fontSize: '1.5rem', fontWeight: 700 }}>Quick Start Guide</h3>
+            <div className="grid-cols-3">
               <div>
-                <label className="block text-sm font-medium mb-1.5">AI Model</label>
-                <select 
-                  value={model}
-                  onChange={(e) => setModel(e.target.value)}
-                  className="minimal-input"
-                >
-                  <option value="groq">Groq (Llama 3) - Default</option>
-                  <option value="gemini">Google Gemini</option>
-                  <option value="gpt-5">OpenAI GPT-5</option>
-                </select>
+                <div style={{ fontWeight: 800, fontSize: '0.75rem', color: 'var(--muted)', marginBottom: 'var(--space-4)', textTransform: 'uppercase' }}>Step 01</div>
+                <p style={{ fontWeight: 500 }}>Authorize GitHub to access repositories or use public URLs.</p>
               </div>
-
               <div>
-                <label className="block text-sm font-medium mb-1.5 flex justify-between">
-                  <span>API Key</span>
-                  <span className="text-xs text-neutral-500 font-normal mt-0.5">Optional</span>
-                </label>
+                <div style={{ fontWeight: 800, fontSize: '0.75rem', color: 'var(--muted)', marginBottom: 'var(--space-4)', textTransform: 'uppercase' }}>Step 02</div>
+                <p style={{ fontWeight: 500 }}>Provide a repository link or upload a source code archive.</p>
+              </div>
+              <div>
+                <div style={{ fontWeight: 800, fontSize: '0.75rem', color: 'var(--muted)', marginBottom: 'var(--space-4)', textTransform: 'uppercase' }}>Step 03</div>
+                <p style={{ fontWeight: 500 }}>Our AI builds and generates your professional MkDocs site.</p>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {errorMsg && (
+          <div className="mb-16" style={{ padding: 'var(--space-4) var(--space-8)', border: '1px solid #f87171', color: '#991b1b', background: '#fef2f2', display: 'flex', alignItems: 'center', gap: 'var(--space-4)', fontWeight: 600 }}>
+            <AlertCircle size={20} />
+            <span>{errorMsg}</span>
+            <button onClick={() => setErrorMsg(null)} style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.2rem' }}>✕</button>
+          </div>
+        )}
+
+        {/* Multi-Input Section */}
+        <section className="section">
+          <div className="grid-cols-2">
+            <div style={{ paddingRight: 'var(--space-12)', borderRight: '1px solid var(--border)' }}>
+              <h2 className="mb-4" style={{ fontSize: '1.5rem', fontWeight: 700 }}>Import via URL</h2>
+              <p className="mb-8" style={{ color: 'var(--muted)' }}>Clone any public repository directly into the engine.</p>
+              <div className="flex gap-2">
                 <input 
-                  type="password"
-                  value={apiKey}
-                  onChange={(e) => setApiKey(e.target.value)}
-                  placeholder="Leave empty to use default key"
-                  className="minimal-input"
+                  type="text" 
+                  className="input-base"
+                  placeholder="https://github.com/user/repo" 
+                  value={repoUrl}
+                  onChange={(e) => setRepoUrl(e.target.value)}
                 />
+                <button 
+                  onClick={handleRepoSubmit}
+                  disabled={isGenerating || !repoUrl}
+                  className="btn btn-primary"
+                >
+                  {isGenerating ? 'Cloning...' : 'Analyze'}
+                </button>
               </div>
             </div>
-          </div>
-
-          <div className="minimal-card p-6">
-            <div className="flex bg-[var(--surface-hover)] p-1 rounded-lg mb-6">
-              <button 
-                onClick={() => setInputType('file')}
-                className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-all ${inputType === 'file' ? 'bg-[var(--background)] shadow-sm' : 'text-neutral-500'}`}
-              >
-                File
-              </button>
-              <button 
-                onClick={() => setInputType('github')}
-                className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-all ${inputType === 'github' ? 'bg-[var(--background)] shadow-sm' : 'text-neutral-500'}`}
-              >
-                GitHub
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {inputType === 'file' ? (
-                <div>
-                  <label className="block text-sm font-medium mb-1.5">Source File</label>
-                  <div className="border-2 border-dashed border-[var(--border)] rounded-lg p-6 text-center hover:bg-[var(--surface-hover)] transition-colors cursor-pointer">
-                    <input 
-                      type="file" 
-                      onChange={(e) => setFile(e.target.files?.[0] || null)}
-                      className="hidden" 
-                      id="file-upload" 
-                      required={inputType === 'file'}
-                    />
-                    <label htmlFor="file-upload" className="cursor-pointer text-sm font-medium text-neutral-500">
-                      {file ? <span className="text-[var(--foreground)]">{file.name}</span> : <span>Click to upload file</span>}
-                    </label>
-                  </div>
-                </div>
-              ) : (
-                <div>
-                  <label className="block text-sm font-medium mb-1.5">Repository URL</label>
-                  <input 
-                    type="url"
-                    value={githubUrl}
-                    onChange={(e) => setGithubUrl(e.target.value)}
-                    placeholder="https://github.com/..."
-                    required={inputType === 'github'}
-                    className="minimal-input"
-                  />
-                </div>
-              )}
-
-              <button 
-                type="submit" 
-                disabled={loading || (inputType === 'file' && !file) || (inputType === 'github' && !githubUrl)}
-                className="minimal-button w-full"
-              >
-                {loading ? 'Processing...' : 'Generate Docs'}
-              </button>
-            </form>
-          </div>
-        </div>
-
-        {/* Results Panel */}
-        <div className="lg:col-span-8">
-          <div className="minimal-card h-full min-h-[500px] flex flex-col overflow-hidden">
-            <div className="px-6 py-4 border-b border-[var(--border)] flex justify-between items-center bg-[var(--surface-hover)]">
-              <h3 className="font-medium text-sm">Preview</h3>
-              {result && (
-                <button className="text-xs font-medium hover:opacity-70 transition-opacity">
-                  Copy
-                </button>
-              )}
-            </div>
-            
-            <div className="flex-1 p-6 overflow-auto">
-              {loading ? (
-                <div className="h-full flex flex-col items-center justify-center text-neutral-400 space-y-3">
-                  <div className="w-5 h-5 border-2 border-neutral-300 border-t-neutral-800 rounded-full animate-spin dark:border-neutral-600 dark:border-t-neutral-300"></div>
-                  <p className="text-sm">Analyzing code...</p>
-                </div>
-              ) : result ? (
-                <div className="prose dark:prose-invert max-w-none prose-sm">
-                  <pre className="whitespace-pre-wrap text-sm font-mono bg-transparent p-0 m-0 border-none">
-                    {result}
-                  </pre>
-                </div>
-              ) : (
-                <div className="h-full flex items-center justify-center text-sm text-neutral-400">
-                  <p>Output will appear here.</p>
-                </div>
-              )}
+            <div>
+              <h2 className="mb-4" style={{ fontSize: '1.5rem', fontWeight: 700 }}>Upload Local Source</h2>
+              <p className="mb-8" style={{ color: 'var(--muted)' }}>Process a project archive for instant generation.</p>
+              <label className="btn btn-primary" style={{ cursor: 'pointer' }}>
+                <Upload size={20} /> {isGenerating ? 'Processing...' : 'Upload Archive'}
+                <input type="file" hidden onChange={handleFileUpload} disabled={isGenerating} />
+              </label>
             </div>
           </div>
-        </div>
-        
+        </section>
+
+        {/* Analytics Summary */}
+        <section className="section grid-cols-3">
+          <div className="stat-item">
+            <div className="stat-label mb-2">Active Repositories</div>
+            <div className="stat-value">{stats.total_repos}</div>
+          </div>
+          <div className="stat-item">
+            <div className="stat-label mb-2">Average Coverage</div>
+            <div className="stat-value">{stats.avg_coverage}%</div>
+          </div>
+          <div className="stat-item">
+            <div className="stat-value" style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--muted)', marginBottom: 'var(--space-2)' }}>System Health</div>
+            <div className="flex items-center gap-2" style={{ color: '#059669', fontWeight: 700, fontSize: '1.25rem' }}>
+              <CheckCircle2 size={20} /> Operational
+            </div>
+          </div>
+        </section>
+
+        {/* History Table */}
+        <section className="section-last">
+          <div className="flex justify-between items-end mb-8">
+            <h3 style={{ fontSize: '1.5rem', fontWeight: 700 }}>Recent Activity</h3>
+            <span style={{ fontSize: '0.9rem', color: 'var(--muted)', fontWeight: 500 }}>System build logs</span>
+          </div>
+          
+          <div style={{ borderTop: '2px solid var(--fg)', paddingTop: 'var(--space-4)' }}>
+            {loading ? (
+              <div style={{ padding: 'var(--space-20)', textAlign: 'center', color: 'var(--muted)', fontWeight: 600 }}>Syncing...</div>
+            ) : history.length === 0 ? (
+              <div style={{ padding: 'var(--space-20)', textAlign: 'center', color: 'var(--muted)' }}>No records found.</div>
+            ) : (
+              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <thead>
+                  <tr style={{ borderBottom: '1px solid var(--border)' }}>
+                    <th style={{ padding: '1.5rem 1rem', textAlign: 'left', fontWeight: 700, fontSize: '0.8rem', color: 'var(--muted)', textTransform: 'uppercase' }}>Project</th>
+                    <th style={{ padding: '1.5rem 1rem', textAlign: 'left', fontWeight: 700, fontSize: '0.8rem', color: 'var(--muted)', textTransform: 'uppercase' }}>Status</th>
+                    <th style={{ padding: '1.5rem 1rem', textAlign: 'left', fontWeight: 700, fontSize: '0.8rem', color: 'var(--muted)', textTransform: 'uppercase' }}>Coverage</th>
+                    <th style={{ padding: '1.5rem 1rem', textAlign: 'right', fontWeight: 700, fontSize: '0.8rem', color: 'var(--muted)', textTransform: 'uppercase' }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {history.map(item => (
+                    <tr key={item.id} style={{ borderBottom: '1px solid var(--border)' }}>
+                      <td style={{ padding: '2rem 1rem' }}>
+                        <div style={{ fontWeight: 700, fontSize: '1.1rem' }}>{item.project_name}</div>
+                        <div style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>
+                          {new Date(item.created_at).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric',
+                          })}
+                        </div>
+                      </td>
+                      <td style={{ padding: '1rem' }}>
+                        <div className="flex items-center gap-2" style={{ fontWeight: 700, fontSize: '0.9rem', color: item.status === 'COMPLETED' ? 'var(--fg)' : '#991b1b' }}>
+                          {item.status === 'COMPLETED' ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
+                          {item.status}
+                        </div>
+                      </td>
+                      <td style={{ padding: '1rem', fontWeight: 600, fontSize: '1.1rem' }}>{item.coverage}%</td>
+                      <td style={{ padding: '1rem', textAlign: 'right' }}>
+                        <div className="flex items-center justify-end gap-2" style={{ flexWrap: 'wrap' }}>
+                          <button 
+                            type="button"
+                            className="btn btn-outline" 
+                            style={{ padding: '0.5rem 1rem', fontSize: '0.8rem' }}
+                            onClick={() =>
+                              window.open(
+                                `http://localhost:8000/docs/sites/${encodeURIComponent(item.site_slug)}/site/`,
+                                '_blank'
+                              )
+                            }
+                          >
+                            View <ExternalLink size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-outline"
+                            style={{
+                              padding: '0.5rem 1rem',
+                              fontSize: '0.8rem',
+                              color: '#991b1b',
+                              borderColor: 'rgba(153, 27, 27, 0.35)',
+                            }}
+                            disabled={deletingId === item.id}
+                            onClick={() => handleDeleteTask(item)}
+                            title="Delete generated documentation"
+                          >
+                            {deletingId === item.id ? '…' : <><Trash2 size={14} /> Delete</>}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </section>
       </main>
     </div>
   );

@@ -1,56 +1,96 @@
-# Auto Documenter
+# 🚀 Auto Documenter
 
-An intelligent Python-based documentation generation system that automatically creates, organizes, and deploys comprehensive documentation for your projects. Auto Documenter uses MkDocs to generate beautiful static documentation websites and deploys them to GitHub Pages with a single push.
+**Auto Documenter** is a professional developer productivity platform that automatically generates, updates, and deploys high-quality project documentation using AI.
+
+Built as a production-quality full-stack tool, it reduces manual effort by scanning source code, extracting technical metadata, and transforming it into a searchable, mobile-responsive documentation website.
+
+---
 
 ## ✨ Features
-- **Automatic Documentation Generation** - Scan project files and auto-generate documentation
-- **MkDocs Integration** - Build beautiful, responsive documentation sites
-- **GitHub Pages Deployment** - One-click deployment directly to GitHub Pages
-- **Markdown Support** - Write documentation in simple Markdown format
-- **Multi-Page Navigation** - Automatic navigation menu generation
-- **Search Functionality** - Full-text search across all documentation
-- **Dark Mode Support** - Built-in dark theme support
-- **Custom Styling** - Easily customize colors and branding
-- **Version Control** - Track documentation changes alongside code
-- **CI/CD Integration** - Automated builds and deployments via GitHub Actions
 
-## 📋 Requirements
+- **🔍 Multi-Language Repository Scanner**
+  - Supports Python, JavaScript, TypeScript, Java, and C++.
+  - Automatically filters `node_modules`, `build`, and `.git`.
+- **🤖 AI-Powered Generation (Gemini 1.5)**
+  - **Smart README:** Professional overview with tech stack, features, and structure.
+  - **API Documentation:** Detailed tables of classes, methods, and functions.
+  - **Architecture Diagrams:** Mermaid.js dependency flowcharts.
+- **🌐 Documentation Hub**
+  - Built with **MkDocs Material Theme**.
+  - Dynamic navigation, full-text search, and dark/light mode.
+- **📊 Developer Dashboard**
+  - Clean, modern UI with **Vanilla CSS** and Glassmorphism.
+  - Project Analytics: Coverage percentage, language stats, and scan history.
+- **🔄 CI/CD Automation**
+  - Integrated GitHub Actions for automated deployment to GitHub Pages on every push.
 
-- Python 3.8 or higher
-- MkDocs and MkDocs Material theme
-- Git
+---
 
-## 🛠️ Installation
+## 🛠️ Tech Stack
 
-1. **Clone the repository:**
-   ```bash
-   git clone <repository-url>
-   cd code-auto-documenter
-   ```
+- **Frontend:** Next.js 14, React, Vanilla CSS (Custom Design System).
+- **Backend:** FastAPI (Python), SQLAlchemy, SQLite.
+- **AI Engine:** Google Gemini AI (Generative AI).
+- **Static Site:** MkDocs (Material Theme).
+- **Deployment:** Docker, GitHub Actions.
 
-2. **Install Python dependencies:**
-   ```bash
-   pip install mkdocs mkdocs-material
-   ```
+---
 
-## 🎯 Quick Start
+## 🚀 Quick Start
 
-### Basic Usage
+### 1. Prerequisites
+- Docker & Docker Compose
+- Google Gemini API Key ([Get it here](https://aistudio.google.com/app/apikey))
 
-Generate documentation for a project and serve it locally:
-
+### 2. Installation
+Clone the repository:
 ```bash
-mkdocs serve
+git clone https://github.com/your-username/auto-documenter.git
+cd auto-documenter
 ```
 
-Build the static site:
-
-```bash
-mkdocs build
+Set up your environment variables:
+Create a `.env` file in the root:
+```env
+GOOGLE_API_KEY=your_gemini_api_key
 ```
 
-Deploy to GitHub pages:
-
+### 3. Run with Docker
+Start the full-stack application:
 ```bash
-mkdocs gh-deploy
+docker-compose up --build
 ```
+
+Access the platform:
+- **Dashboard:** [http://localhost:3000](http://localhost:3000)
+- **API Docs:** [http://localhost:8000/docs](http://localhost:8000/docs)
+
+---
+
+## 📂 Project Structure
+
+```text
+├── frontend/         # Next.js Dashboard
+├── backend/          # FastAPI & AI Engine
+│   ├── core/         # Scanner, Extractor, Generator, Builder
+│   ├── api/          # REST Routes
+│   └── models/       # Database Schema
+├── workflows/        # CI/CD GitHub Action Templates
+├── generated-docs/   # Build output folder
+└── templates/        # MkDocs & Markdown Templates
+```
+
+---
+
+## 🛡️ Security & Best Practices
+- **Environment Variables:** All secrets managed via `.env`.
+- **Modularity:** Clean separation of concerns between scanner, extractor, and generator.
+- **Validation:** Pydantic models for request validation and error handling.
+
+---
+
+## 🤝 Contributing
+Contributions are welcome! Please see the [Contribution Guidelines](CONTRIBUTING.md) for more details.
+
+## 📄 License
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
