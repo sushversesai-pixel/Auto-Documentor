@@ -14,6 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { GithubIcon as Github } from '@/components/GithubIcon';
+import { API_BASE_URL } from '@/lib/apiBase';
 
 interface HistoryItem {
   id: number;
@@ -59,15 +60,15 @@ export default function Dashboard() {
   }, []);
 
   const handleConnectGithub = () => {
-    window.location.href = 'http://localhost:8000/api/auth/login';
+    window.location.href = `${API_BASE_URL}/api/auth/login`;
   };
 
   const fetchData = async () => {
     setLoading(true);
     try {
       const [historyRes, statsRes] = await Promise.all([
-        fetch('http://localhost:8000/api/history'),
-        fetch('http://localhost:8000/api/stats')
+        fetch(`${API_BASE_URL}/api/history`),
+        fetch(`${API_BASE_URL}/api/stats`),
       ]);
       
       if (historyRes.ok) setHistory(await historyRes.json());
@@ -88,7 +89,7 @@ export default function Dashboard() {
     setDeletingId(item.id);
     setErrorMsg(null);
     try {
-      const res = await fetch(`http://localhost:8000/api/tasks/${item.id}`, {
+      const res = await fetch(`${API_BASE_URL}/api/tasks/${item.id}`, {
         method: 'DELETE',
       });
       if (res.ok) {
@@ -112,7 +113,7 @@ export default function Dashboard() {
     if (!repoUrl) return;
     setIsGenerating(true);
     try {
-      const response = await fetch('http://localhost:8000/api/clone', {
+      const response = await fetch(`${API_BASE_URL}/api/clone`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: repoUrl }),
@@ -142,7 +143,7 @@ export default function Dashboard() {
     formData.append('file', file);
 
     try {
-      const response = await fetch('http://localhost:8000/api/upload', {
+      const response = await fetch(`${API_BASE_URL}/api/upload`, {
         method: 'POST',
         body: formData,
       });
@@ -330,7 +331,7 @@ export default function Dashboard() {
                             style={{ padding: '0.5rem 1rem', fontSize: '0.8rem' }}
                             onClick={() =>
                               window.open(
-                                `http://localhost:8000/docs/sites/${encodeURIComponent(item.site_slug)}/site/`,
+                                `${API_BASE_URL}/docs/sites/${encodeURIComponent(item.site_slug)}/site/`,
                                 '_blank'
                               )
                             }

@@ -1,0 +1,9 @@
+venv
+__pycache__
+*.pyc
+.env
+*.db
+generated-docs
+storage
+temp_uploads
+.git

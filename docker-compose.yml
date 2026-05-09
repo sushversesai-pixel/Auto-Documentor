@@ -2,26 +2,32 @@ services:
   backend:
     build:
       context: ./backend
+      dockerfile: Dockerfile
     ports:
       - "8000:8000"
-    volumes:
-      - ./backend:/app
-      - ./generated-docs:/generated-docs
+    env_file:
+      - ./backend/.env
     environment:
-      - DATABASE_URL=sqlite:///./auto_doc.db
-      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
-    restart: always
+      DATABASE_URL: sqlite:////app/data/auto_doc.db
+    volumes:
+      - backend_data:/app/data
+      - backend_storage:/app/storage
+      - backend_generated_docs:/app/generated-docs
+    restart: unless-stopped
 
   frontend:
     build:
       context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
     ports:
       - "3000:3000"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    environment:
-      - NEXT_PUBLIC_API_URL=http://localhost:8000
     depends_on:
       - backend
-    restart: always
+    restart: unless-stopped
+
+volumes:
+  backend_data:
+  backend_storage:
+  backend_generated_docs:
