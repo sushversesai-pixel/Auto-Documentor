@@ -88,8 +88,10 @@ jobs:
           cd frontend
           npm ci --no-audit --no-fund
           npm run build
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+      - name: Install root test dependencies and Playwright browser
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
       - name: Run end-to-end tests
         run: npm run test:e2e
         env:
