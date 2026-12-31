@@ -16,9 +16,9 @@ The core works without AI, without an API key and offline after installation.
 
 - **Repository:** <https://github.com/sushversesai-pixel/Auto-Documentor>
 - **Documentation website:** <https://sushversesai-pixel.github.io/Auto-Documentor/>
-- **Public demo application:** not deployed yet. Deployment on Render requires the repository owner to
-  authorise a Render account (see [Deployment](docs/DEPLOYMENT.md)). No public URL is claimed before it
-  is verified.
+- **Public demo application:** not deployed yet. The Render blueprint (`render.yaml`) is ready, but
+  deployment needs the repository owner to sign in to Render and apply it (see
+  [Deployment](docs/DEPLOYMENT.md)). No public URL is claimed before it is verified.
 
 ## Features
 
@@ -163,7 +163,7 @@ Verified results at release time:
 - End-to-end: 3 Playwright tests passed (sample flow, incremental regeneration, manual edit preservation, diagrams, health, exports, strict build of exported site, isolation, unsafe inputs, theme, settings).
 - Static checks: Ruff clean; Bandit clean; `pip-audit -r requirements.lock` no known vulnerabilities (clean environment); frontend `npm audit` no vulnerabilities.
 - Docs: `mkdocs build --strict` passed.
-- Docker: not verified locally when the daemon was unavailable; the CI workflow builds the image and runs a container smoke test. See [FINAL_REPORT.md](FINAL_REPORT.md) for the exact status.
+- Docker: image `auto-documenter:2.0.0` built locally on Windows and in CI. A container was started in demo mode and verified with `GET /api/v1/health`, the web app, a sample analysis, export downloads and the CI container smoke test. See [FINAL_REPORT.md](FINAL_REPORT.md) for the exact status.
 
 ## Evaluation results
 
