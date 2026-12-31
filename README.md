@@ -16,6 +16,8 @@ The core works without AI, without an API key and offline after installation.
 
 - **Repository:** <https://github.com/sushversesai-pixel/Auto-Documentor>
 - **Documentation website:** <https://sushversesai-pixel.github.io/Auto-Documentor/>
+- **Release:** <https://github.com/sushversesai-pixel/Auto-Documentor/releases/tag/v2.0.0>
+- **Final report:** [FINAL_REPORT.md](FINAL_REPORT.md)
 - **Public demo application:** not deployed yet. The Render blueprint (`render.yaml`) is ready, but
   deployment needs the repository owner to sign in to Render and apply it (see
   [Deployment](docs/DEPLOYMENT.md)). No public URL is claimed before it is verified.

@@ -73,7 +73,11 @@ the check used to verify it.
 
 ## Phase 11: Release and deployment
 
-- Commit on branch, push, pull request, tag and release `v2.0.0`.
-- Deploy public demo and verify URLs.
-- Write `FINAL_REPORT.md` with evidence and blocked items.
-- **Status:** tracked in [FINAL_REPORT.md](https://github.com/sushversesai-pixel/Auto-Documentor/blob/main/FINAL_REPORT.md) on GitHub.
+- Branch pushed, pull request #1 opened and merged into `main`.
+- Tag and release `v2.0.0` created on commit `b710ed6`.
+- GitHub Pages documentation website deployed and verified (HTTP 200).
+- Public demo deployment on Render: **blocked** until the repository owner authorises a Render account
+  and applies `render.yaml`. No public application URL is claimed.
+- `FINAL_REPORT.md` written with evidence and blocked items.
+- **Status:** complete except the public demo deployment. See
+  [FINAL_REPORT.md](https://github.com/sushversesai-pixel/Auto-Documentor/blob/main/FINAL_REPORT.md).
