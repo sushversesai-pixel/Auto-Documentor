@@ -16,11 +16,12 @@ The core works without AI, without an API key and offline after installation.
 
 - **Repository:** <https://github.com/sushversesai-pixel/Auto-Documentor>
 - **Documentation website:** <https://sushversesai-pixel.github.io/Auto-Documentor/>
-- **Release:** <https://github.com/sushversesai-pixel/Auto-Documentor/releases/tag/v2.0.0>
+- **Latest release:** <https://github.com/sushversesai-pixel/Auto-Documentor/releases/tag/v2.0.1>
+- **Previous release:** <https://github.com/sushversesai-pixel/Auto-Documentor/releases/tag/v2.0.0>
 - **Final report:** [FINAL_REPORT.md](FINAL_REPORT.md)
-- **Public demo application:** not deployed yet. The Render blueprint (`render.yaml`) is ready, but
-  deployment needs the repository owner to sign in to Render and apply it (see
-  [Deployment](docs/DEPLOYMENT.md)). No public URL is claimed before it is verified.
+- **Public demo application:** <https://auto-documenter.onrender.com> (Render free tier, demo mode).
+  The filesystem is ephemeral, so projects can disappear after a restart or redeploy. See
+  [Deployment](docs/DEPLOYMENT.md).
 
 ## Features
 
@@ -56,6 +57,22 @@ flowchart LR
 ```
 
 Full details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Screenshots
+
+Captured from the live public demo at 1440x900.
+
+| Landing | Project overview |
+| --- | --- |
+| ![Landing](docs/screenshots/landing.png) | ![Project overview](docs/screenshots/project-overview.png) |
+
+| Dashboard | Documentation workspace |
+| --- | --- |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Documentation workspace](docs/screenshots/documentation-workspace.png) |
+
+| Architecture explorer | Health centre |
+| --- | --- |
+| ![Architecture explorer](docs/screenshots/architecture-explorer.png) | ![Health centre](docs/screenshots/health-centre.png) |
 
 ## Quick start
 

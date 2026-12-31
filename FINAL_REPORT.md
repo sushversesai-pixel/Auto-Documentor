@@ -1,4 +1,4 @@
-# Auto Documenter v2.0.0 — Final Report
+# Auto Documenter v2.0.1 — Final Report
 
 Date: 2026-12-31. This report lists only observed results. Items that were not verified are marked as
 such.
@@ -10,13 +10,10 @@ such.
   MkDocs site; exports; security controls; test suites; CI/CD; Docker image; documentation set;
   pull request #1 merged into `main`; release `v2.0.0`; GitHub Pages documentation website deployed
   and verified.
-- **Partially completed:** public demo application. The `render.yaml` blueprint and Dockerfile are
-  ready, but the Render deployment was not performed because it needs the repository owner to
-  authorise a Render account. No public application URL is claimed.
-- **Blocked:** Render account authorisation for the public demo application.
+- **Completed:** public demo application deployed on Render free tier at
+  `https://auto-documenter.onrender.com` (demo mode, v2.0.1) and verified.
 - **Not done:** no `LICENSE` file exists in the repository. Choosing a licence is the owner's decision.
-  No screenshots are included in the README; the web app was checked through automated Playwright
-  end-to-end tests, not through manual screenshot capture.
+  Screenshots are included in the README and captured from the live public demo.
 
 ## B. Implemented features
 
@@ -79,7 +76,7 @@ Local runs on Windows (Git Bash, Python 3.11.9, Node v24.13.0):
 | Python dependency audit | `pip-audit -r requirements.lock` in a clean temporary virtual environment | No known vulnerabilities found |
 | Node dependency audit | `cd frontend && npm audit` | 0 vulnerabilities |
 | MkDocs | `backend/venv/Scripts/python -m mkdocs build --strict` | exit 0 |
-| Docker build | `docker build -t auto-documenter:2.0.0 .` | image built |
+| Docker build | `docker build -t auto-documenter:2.0.1 .` | image built |
 | Docker container smoke (local) | demo mode container on port 8011 | `/api/v1/health` ok; web app and asset 200; sample analysis completed (health 79.3); MkDocs build ok; `/export/all` 200; `/export/site` 200 |
 
 GitHub Actions:
@@ -135,7 +132,8 @@ Unresolved findings and limitations:
 - Rate and size limits are in-process only, which is adequate for one instance but not for a large
   multi-instance deployment.
 - Static analysis does not detect secrets in all formats; the redaction is pattern-based.
-- Public demo deployment is not live, so its security controls were tested only locally and in tests.
+- Public demo deployment is live at https://auto-documenter.onrender.com and was verified end to end,
+  including demo restrictions (ZIP upload 403, AI disabled) and oversized-repository rejection.
 
 ## G. Release and deployment links
 
@@ -147,7 +145,8 @@ Unresolved findings and limitations:
 - GitHub Actions CI run on the release commit: <https://github.com/sushversesai-pixel/Auto-Documentor/actions/runs/52962691110>
 - GitHub Pages deployment run on the release commit: <https://github.com/sushversesai-pixel/Auto-Documentor/actions/runs/52962691124>
 - GitHub Pages documentation URL: <https://sushversesai-pixel.github.io/Auto-Documentor/> (verified HTTP 200)
-- Public application URL: **not deployed**. Blocked on Render account authorisation.
+- Public application URL: **https://auto-documenter.onrender.com** (Render free tier, demo mode, v2.0.1;
+  verified: health/version, oversized-repository rejection, sample analysis, exports, demo restrictions).
 
 ## H. Local usage
 
@@ -181,13 +180,10 @@ backend\venv\Scripts\python.exe -m mkdocs build --strict
 
 ## I. Remaining limitations and blockers
 
-- **Public demo application is not deployed.** Render is not connected to this session and no Render
-  credentials exist locally. The owner must sign in to Render and apply the blueprint:
-  <https://render.com/deploy?repo=https://github.com/sushversesai-pixel/Auto-Documentor>. After deploy,
-  verify `/api/v1/health`, a sample analysis, export downloads and demo restrictions, then add the URL to
-  the README and release notes.
-- **Missing `LICENSE` file.**
-- **No README screenshots.**
+- **Public demo application is deployed and verified** at
+  `https://auto-documenter.onrender.com` (Render free tier, demo mode, v2.0.1).
+- **Missing `LICENSE` file.** Licence choice is pending owner authorisation.
+- **README includes screenshots** captured from the live public demo.
 - JavaScript, TypeScript and Java analyzers are pattern-based and less complete than the Python AST
   analyzer.
 - Static analysis does not execute code, so runtime behavior and test results are not observed.
@@ -212,7 +208,7 @@ regeneration with manual edits preserved. It provides a shared Python engine, a 
 - Implemented incremental regeneration using source hashes and per-page source maps, plus safe
   repository ingestion with URL validation, safe ZIP extraction, secret exclusion and session
   isolation.
-- Delivered a Vite React SPA, Typer CLI and single multi-stage Docker image, verified by 107 backend
+- Delivered a Vite React SPA, Typer CLI and single multi-stage Docker image, verified by 108 backend
   tests, 20 frontend tests, 3 Playwright end-to-end tests and a GitHub Actions CI pipeline.
 
 **Technology stack:** Python 3.11, FastAPI, SQLAlchemy, SQLite, Typer, Pydantic, React, TypeScript,
@@ -237,5 +233,5 @@ and disabled by default.
    regenerate to show the edit is kept.
 6. Export the combined archive and the built MkDocs site.
 7. Show the CLI `autodoc check` in a terminal (or on a recording) and the GitHub Actions CI run.
-8. Name the limitations: pattern-based non-Python analysis, static-only facts, demo restrictions and
-   the undeployed public demo.
+8. Name the limitations: pattern-based non-Python analysis, static-only facts and demo restrictions.
+   Mention the live public demo at https://auto-documenter.onrender.com.

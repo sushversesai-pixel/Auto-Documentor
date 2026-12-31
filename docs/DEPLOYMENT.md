@@ -45,6 +45,8 @@ set with `PORT` for platforms that assign one.
 
 ## Render (free web service)
 
+Live public demo: <https://auto-documenter.onrender.com> (Render free tier, demo mode, v2.0.1).
+
 A `render.yaml` blueprint is included:
 
 - Docker runtime, free plan, health check path `/api/v1/health`.
