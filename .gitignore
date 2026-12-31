@@ -7,11 +7,12 @@ __pycache__/
 .replit
 .upm/
 
-# Docs
+# Docs output
 site/
 generated-docs/
+autodoc-docs/
 
-# Data & Temp
+# Data, temp and test output
 temp_uploads/
 backend/temp_uploads/
 auto_doc.db
@@ -19,9 +20,22 @@ backend/auto_doc.db
 .env
 storage/
 backend/storage/
+backend/data/
+data/
+e2e-data/
+test-results/
+playwright-report/
+coverage.xml
+.coverage
+htmlcov/
+*.egg-info/
 
-# Python / Node (never commit local environments)
+# Python / Node environments
 backend/venv/
 venv/
+.venv/
 frontend/node_modules/
+frontend/dist/
 frontend/.next/
+node_modules/
+frontend/coverage/

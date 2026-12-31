@@ -1,0 +1,19 @@
+title = "Auto Documenter gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test fixtures and documentation examples contain obvious placeholder tokens."
+paths = [
+  '''backend/tests/.*''',
+  '''scripts/.*''',
+  '''e2e/.*''',
+  '''docs/.*''',
+  '''examples/.*''',
+]
+regexes = [
+  '''ghp_abcdefghijklmnopqrstuvwxyz0123456789''',
+  '''AKIAIOSFODNN7EXAMPLE''',
+  '''sk-abcdefghijklmnopqrstuvwxyz''',
+]

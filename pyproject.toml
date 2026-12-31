@@ -1,13 +1,69 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name = "repl-nix-workspace"
-version = "0.1.0"
-description = "Add your description here"
+name = "auto-documenter"
+version = "2.0.0"
+description = "Auto Documenter: from source code to living documentation."
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "click>=8.2.1",
-    "gitpython>=3.1.45",
-    "jinja2>=3.1.6",
-    "openai>=1.102.0",
-    "pyyaml>=6.0.2",
-    "stringzilla>=3.12.6",
+    "fastapi==0.170.8",
+    "uvicorn==0.58.0",
+    "sqlalchemy==2.1.10",
+    "pydantic==2.14.4",
+    "typer==0.35.0",
+    "python-multipart==0.0.37",
+    "mkdocs==1.6.1",
+    "mkdocs-material==9.8.3",
+    "pyyaml==6.0.5",
+    "defusedxml==0.7.1",
 ]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "httpx>=0.27",
+    "ruff>=0.6",
+    "bandit>=1.7",
+    "pip-audit>=2.7",
+]
+
+[project.scripts]
+autodoc = "cli.autodoc_cli:app"
+
+[tool.setuptools]
+packages = [
+    "cli",
+    "app",
+    "app.api",
+    "app.core",
+    "app.models",
+    "app.services",
+    "app.analyzers",
+    "app.generators",
+    "app.security",
+]
+
+[tool.setuptools.package-dir]
+app = "backend/app"
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["backend", "backend/tests", "."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 160
+target-version = "py311"
+extend-exclude = ["backend/venv", "frontend", "legacy", "backend/generated-docs", "backend/core", "backend/api", "backend/models", "backend/main.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501", "B008"]
+
+[tool.bandit]
+exclude_dirs = ["backend/tests", "backend/venv", "frontend", "legacy", "backend/core", "backend/api", "backend/models", "scripts"]
+skips = ["B101", "B404", "B603", "B607", "B310"]

@@ -1,0 +1,231 @@
+[
+  {
+    "name": "sample-python",
+    "source_type": "bundled sample",
+    "files_discovered": 11,
+    "files_analyzed": 8,
+    "languages": {
+      "Python": 8
+    },
+    "symbols_extracted": 24,
+    "classes": 3,
+    "functions": 11,
+    "methods": 10,
+    "routes": 4,
+    "dependencies_detected": 3,
+    "documentation_pages_generated": 22,
+    "diagrams_generated": [
+      "api-routes",
+      "architecture-overview",
+      "module-dependencies",
+      "packages"
+    ],
+    "documentation_health_score": 79.3,
+    "documentation_health_grade": "good",
+    "metric_coverage_percent": 100.0,
+    "public_symbol_documentation_coverage_percent": 71.43,
+    "processing_seconds": 3.16,
+    "peak_python_memory_mb": 0.28,
+    "mkdocs_strict_build": "ok",
+    "analysis_warnings": 0,
+    "warnings_sample": [],
+    "expected_check": {
+      "files_analyzed": {
+        "expected": 8,
+        "actual": 8,
+        "match": true
+      },
+      "symbols_extracted": {
+        "expected": 24,
+        "actual": 24,
+        "match": true
+      },
+      "routes": {
+        "expected": 4,
+        "actual": 4,
+        "match": true
+      },
+      "dependencies_detected": {
+        "expected": 3,
+        "actual": 3,
+        "match": true
+      }
+    }
+  },
+  {
+    "name": "sample-javascript",
+    "source_type": "bundled sample",
+    "files_discovered": 7,
+    "files_analyzed": 4,
+    "languages": {
+      "JavaScript": 4
+    },
+    "symbols_extracted": 9,
+    "classes": 1,
+    "functions": 4,
+    "methods": 4,
+    "routes": 4,
+    "dependencies_detected": 2,
+    "documentation_pages_generated": 18,
+    "diagrams_generated": [
+      "api-routes",
+      "architecture-overview",
+      "module-dependencies"
+    ],
+    "documentation_health_score": 66.9,
+    "documentation_health_grade": "fair",
+    "metric_coverage_percent": 100.0,
+    "public_symbol_documentation_coverage_percent": 44.44,
+    "processing_seconds": 2.91,
+    "peak_python_memory_mb": 0.17,
+    "mkdocs_strict_build": "ok",
+    "analysis_warnings": 0,
+    "warnings_sample": [],
+    "expected_check": {
+      "files_analyzed": {
+        "expected": 4,
+        "actual": 4,
+        "match": true
+      },
+      "symbols_extracted": {
+        "expected": 9,
+        "actual": 9,
+        "match": true
+      },
+      "routes": {
+        "expected": 4,
+        "actual": 4,
+        "match": true
+      },
+      "dependencies_detected": {
+        "expected": 2,
+        "actual": 2,
+        "match": true
+      }
+    }
+  },
+  {
+    "name": "sample-java",
+    "source_type": "bundled sample",
+    "files_discovered": 8,
+    "files_analyzed": 5,
+    "languages": {
+      "Java": 5
+    },
+    "symbols_extracted": 16,
+    "classes": 5,
+    "functions": 0,
+    "methods": 11,
+    "routes": 3,
+    "dependencies_detected": 2,
+    "documentation_pages_generated": 19,
+    "diagrams_generated": [
+      "api-routes",
+      "architecture-overview",
+      "class-inheritance",
+      "module-dependencies"
+    ],
+    "documentation_health_score": 74.2,
+    "documentation_health_grade": "good",
+    "metric_coverage_percent": 90.0,
+    "public_symbol_documentation_coverage_percent": 60.0,
+    "processing_seconds": 3.014,
+    "peak_python_memory_mb": 0.19,
+    "mkdocs_strict_build": "ok",
+    "analysis_warnings": 0,
+    "warnings_sample": [],
+    "expected_check": {
+      "files_analyzed": {
+        "expected": 5,
+        "actual": 5,
+        "match": true
+      },
+      "symbols_extracted": {
+        "expected": 16,
+        "actual": 16,
+        "match": true
+      },
+      "routes": {
+        "expected": 3,
+        "actual": 3,
+        "match": true
+      },
+      "dependencies_detected": {
+        "expected": 2,
+        "actual": 2,
+        "match": true
+      }
+    }
+  },
+  {
+    "name": "auto-documenter",
+    "source_type": "own repository",
+    "files_discovered": 404,
+    "files_analyzed": 217,
+    "languages": {
+      "TypeScript": 26,
+      "Python": 127,
+      "JavaScript": 59,
+      "Java": 5
+    },
+    "symbols_extracted": 968,
+    "classes": 152,
+    "functions": 596,
+    "methods": 220,
+    "routes": 111,
+    "dependencies_detected": 161,
+    "documentation_pages_generated": 231,
+    "diagrams_generated": [
+      "api-routes",
+      "architecture-overview",
+      "class-inheritance",
+      "module-dependencies",
+      "packages"
+    ],
+    "documentation_health_score": 56.2,
+    "documentation_health_grade": "fair",
+    "metric_coverage_percent": 100.0,
+    "public_symbol_documentation_coverage_percent": 30.73,
+    "processing_seconds": 29.298,
+    "peak_python_memory_mb": 7.32,
+    "mkdocs_strict_build": "ok",
+    "analysis_warnings": 0,
+    "warnings_sample": [],
+    "expected_check": {}
+  },
+  {
+    "name": "psf/requests",
+    "source_type": "external public GitHub repository",
+    "files_discovered": 118,
+    "files_analyzed": 37,
+    "languages": {
+      "Python": 37
+    },
+    "symbols_extracted": 709,
+    "classes": 72,
+    "functions": 148,
+    "methods": 489,
+    "routes": 0,
+    "dependencies_detected": 7,
+    "documentation_pages_generated": 50,
+    "diagrams_generated": [
+      "architecture-overview",
+      "class-inheritance",
+      "module-dependencies",
+      "packages"
+    ],
+    "documentation_health_score": 52.3,
+    "documentation_health_grade": "fair",
+    "metric_coverage_percent": 100.0,
+    "public_symbol_documentation_coverage_percent": 43.37,
+    "processing_seconds": 10.14,
+    "peak_python_memory_mb": 11.45,
+    "mkdocs_strict_build": "ok",
+    "analysis_warnings": 1,
+    "warnings_sample": [
+      "Skipped large file: ext/requests-logo.ai (2189478 bytes)"
+    ],
+    "expected_check": {},
+    "source_url": "https://github.com/psf/requests.git"
+  }
+]
