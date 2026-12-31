@@ -141,10 +141,11 @@ Unresolved findings and limitations:
 
 - GitHub repository: <https://github.com/sushversesai-pixel/Auto-Documentor>
 - Pull request: <https://github.com/sushversesai-pixel/Auto-Documentor/pull/1> (merged)
-- Final commit on `main`: `b710ed6927db4af03666b53b2480e02b27ab2715`
+- Release commit (PR #1 merge, tag `v2.0.0`): `b710ed6927db4af03666b53b2480e02b27ab2715`
+- Final commit on `main`: `368912670ccd9e20153a1048c655a17873ca93a6` (final report and release links)
 - Release tag: <https://github.com/sushversesai-pixel/Auto-Documentor/releases/tag/v2.0.0>
-- GitHub Actions CI run: <https://github.com/sushversesai-pixel/Auto-Documentor/actions/runs/52962691110>
-- GitHub Pages deployment run: <https://github.com/sushversesai-pixel/Auto-Documentor/actions/runs/52962691124>
+- GitHub Actions CI run on the release commit: <https://github.com/sushversesai-pixel/Auto-Documentor/actions/runs/52962691110>
+- GitHub Pages deployment run on the release commit: <https://github.com/sushversesai-pixel/Auto-Documentor/actions/runs/52962691124>
 - GitHub Pages documentation URL: <https://sushversesai-pixel.github.io/Auto-Documentor/> (verified HTTP 200)
 - Public application URL: **not deployed**. Blocked on Render account authorisation.
 
