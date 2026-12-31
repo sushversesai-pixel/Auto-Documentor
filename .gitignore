@@ -18,10 +18,10 @@ backend/temp_uploads/
 auto_doc.db
 backend/auto_doc.db
 .env
-storage/
-backend/storage/
-backend/data/
-data/
+/storage/
+/backend/storage/
+/backend/data/
+/data/
 e2e-data/
 test-results/
 playwright-report/
