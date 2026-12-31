@@ -1,0 +1,49 @@
+# Template workflow for repositories that use Auto Documenter.
+# Copy this file to .github/workflows/autodoc.yml in your own repository.
+#
+# What it does:
+# - Installs Auto Documenter from this GitHub repository.
+# - Analyzes the repository and generates documentation on every push.
+# - Fails the job when documentation health is below the threshold.
+# - Uploads the generated documentation and built MkDocs site as artifacts.
+#
+# It does NOT push to your repository and does NOT deploy to GitHub Pages
+# unless you add a deploy job with your own permissions.
+name: Auto Documenter
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  documentation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Auto Documenter
+        run: |
+          python -m pip install --upgrade pip
+          pip install "git+https://github.com/sushversesai-pixel/Auto-Documentor.git@v2.0.0"
+      - name: Check documentation health
+        run: autodoc check . --min-score 70
+      - name: Generate documentation and build the site
+        run: autodoc build . --output autodoc-docs
+      - name: Upload documentation artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: autodoc-documentation
+          path: autodoc-docs
+
+      # Optional GitHub Pages publishing from your own repository.
+      # Enable only if this repository is allowed to publish Pages.
+      # - name: Upload Pages artifact
+      #   uses: actions/upload-pages-artifact@v3
+      #   with:
+      #     path: autodoc-docs/site

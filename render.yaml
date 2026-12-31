@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: auto-documenter
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: AUTODOC_MODE
+        value: demo
+      - key: AUTODOC_SECRET_KEY
+        generateValue: true
+      - key: AUTODOC_DATA_DIR
+        value: /app/data
+      - key: AUTODOC_RETENTION_HOURS
+        value: "24"
+      - key: AUTODOC_AI_ENABLED
+        value: "false"
+      - key: AUTODOC_MAX_WORKERS
+        value: "1"
+      - key: AUTODOC_MAX_ANALYSIS_SECONDS
+        value: "45"
+      - key: AUTODOC_ALLOWED_ORIGINS
+        sync: false

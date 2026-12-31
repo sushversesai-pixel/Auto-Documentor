@@ -1,0 +1,19 @@
+services:
+  autodoc:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      AUTODOC_MODE: ${AUTODOC_MODE:-local}
+      AUTODOC_SECRET_KEY: ${AUTODOC_SECRET_KEY:-change-me-in-production}
+      AUTODOC_DATA_DIR: /app/data
+      AUTODOC_RETENTION_HOURS: ${AUTODOC_RETENTION_HOURS:-168}
+      AUTODOC_AI_ENABLED: ${AUTODOC_AI_ENABLED:-false}
+    volumes:
+      - autodoc_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  autodoc_data:

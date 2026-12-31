@@ -1,36 +1,69 @@
 site_name: Auto Documenter
-site_description: An intelligent Python-based documentation generation system
+site_description: From source code to living documentation.
+site_url: https://sushversesai-pixel.github.io/Auto-Documentor/
+repo_url: https://github.com/sushversesai-pixel/Auto-Documentor
+repo_name: sushversesai-pixel/Auto-Documentor
+edit_uri: edit/main/docs/
+
 theme:
   name: material
   palette:
-    # Palette toggle for light mode
     - scheme: default
-      primary: indigo
-      accent: indigo
+      primary: teal
+      accent: teal
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
-    # Palette toggle for dark mode
     - scheme: slate
-      primary: indigo
-      accent: indigo
+      primary: teal
+      accent: teal
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
   features:
-    - navigation.tabs
     - navigation.sections
-    - navigation.expand
+    - navigation.top
     - search.suggest
     - search.highlight
+    - content.code.copy
+    - content.action.edit
 
 markdown_extensions:
   - admonition
+  - tables
+  - toc:
+      permalink: true
+  - attr_list
   - pymdownx.details
-  - pymdownx.superfences
-  - pymdownx.highlight:
-      anchor_linenums: true
-      line_spans: __span
-      pygments_lang_class: true
+  - pymdownx.highlight
   - pymdownx.inlinehilite
-  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+plugins:
+  - search
+
+strict: true
+
+nav:
+  - Home: index.md
+  - Getting started: GETTING_STARTED.md
+  - User guide: USER_GUIDE.md
+  - CLI reference: CLI_GUIDE.md
+  - Architecture: ARCHITECTURE.md
+  - Analysis engine: ANALYSIS_ENGINE.md
+  - Scoring methodology: SCORING_METHODOLOGY.md
+  - API reference: API_REFERENCE.md
+  - Security model: SECURITY_MODEL.md
+  - Threat model: THREAT_MODEL.md
+  - Deployment guide: DEPLOYMENT.md
+  - Testing: TESTING.md
+  - Evaluation: EVALUATION.md
+  - Limitations: LIMITATIONS.md
+  - Demo script: DEMO_SCRIPT.md
+  - Interview guide: INTERVIEW_GUIDE.md
+  - Implementation plan: IMPLEMENTATION_PLAN.md
+  - Contributing: CONTRIBUTING.md
