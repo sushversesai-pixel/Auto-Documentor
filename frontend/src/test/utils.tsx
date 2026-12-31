@@ -56,7 +56,7 @@ export function renderApp(route = '/') {
 export const META = {
   product: 'Auto Documenter',
   tagline: 'From source code to living documentation.',
-  version: '2.0.0',
+  version: '2.0.1',
   mode: 'local' as const,
   ai: { enabled: false, provider: 'disabled', model: null, consent_required: true, demo_restricted: false, note: 'AI assistance is optional and disabled by default.' },
   supported_languages: [

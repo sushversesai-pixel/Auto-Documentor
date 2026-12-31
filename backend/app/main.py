@@ -34,9 +34,11 @@ async def lifespan(_app: FastAPI):
     removed = project_service.cleanup_expired()
     logger.info("Auto Documenter %s started (mode=%s). Recovered %d interrupted job(s), removed %d expired project(s).",
                 VERSION, app_mode(), interrupted, removed)
+    cleanup_stop = project_service.start_cleanup_thread()
     try:
         yield
     finally:
+        cleanup_stop.set()
         project_service.shutdown_executor(wait=False)
 
 

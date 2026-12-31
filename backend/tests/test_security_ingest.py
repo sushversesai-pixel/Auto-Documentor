@@ -6,7 +6,7 @@ import zipfile
 import pytest
 from app.core.config import Limits
 from app.security.secrets import contains_secret, is_sensitive_path, redact_text
-from app.services.ingest import IngestError, extract_zip, validate_github_url, validate_ref
+from app.services.ingest import IngestError, clone_github, extract_zip, validate_github_url, validate_ref
 
 
 def make_zip(entries: dict[str, bytes], symlink: str | None = None) -> bytes:
@@ -91,6 +91,14 @@ class TestGithubValidation:
     def test_rejects_unsafe_urls(self, url):
         with pytest.raises(IngestError):
             validate_github_url(url)
+
+    def test_clone_rejects_oversized_repository_before_download(self, monkeypatch, tmp_path):
+        monkeypatch.setattr("app.services.ingest.github_repo_size_kb", lambda owner, repo: 10 * 1024 * 1024)
+        monkeypatch.setenv("AUTODOC_MAX_REPO_MB", "1")
+        with pytest.raises(IngestError) as exc:
+            clone_github("https://github.com/owner/repo", None, tmp_path / "dest")
+        assert exc.value.status_code == 413
+        assert not (tmp_path / "dest").exists()
 
     def test_ref_validation(self):
         assert validate_ref("main") == "main"

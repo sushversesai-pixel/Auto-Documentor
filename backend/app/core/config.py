@@ -10,7 +10,7 @@ import secrets
 from dataclasses import dataclass
 from pathlib import Path
 
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 PRODUCT_NAME = "Auto Documenter"
 TAGLINE = "From source code to living documentation."
 
@@ -44,6 +44,16 @@ def secret_key() -> str:
 def allowed_origins() -> list[str]:
     raw = os.getenv("AUTODOC_ALLOWED_ORIGINS", "")
     return [o.strip() for o in raw.split(",") if o.strip()]
+
+
+def max_github_repo_kb() -> int:
+    """Pre-clone size limit for GitHub repositories (GitHub API reports size in KB)."""
+    raw = os.getenv("AUTODOC_MAX_REPO_MB", "150")
+    try:
+        mb = float(raw)
+    except ValueError:
+        mb = 150.0
+    return max(1, int(mb * 1024))
 
 
 def ai_config() -> dict:

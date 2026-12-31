@@ -2,6 +2,19 @@
 
 All notable changes to Auto Documenter are listed here. Format based on Keep a Changelog.
 
+## [2.0.1] - 2026-12-31
+
+### Fixed
+
+- Reject GitHub repositories larger than the configured limit before cloning them, so an anonymous
+  visitor cannot fill the public demo instance with a multi-gigabyte repository.
+- Run retention cleanup in a daemon thread so projects expire on a long-running instance, not only
+  after a server restart.
+
+### Changed
+
+- Version bumped to 2.0.1.
+
 ## [2.0.0] - 2026-12-31
 
 ### Added

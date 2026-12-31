@@ -5,6 +5,7 @@ import logging
 import os
 import re
 import shutil
+import threading
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -95,6 +96,23 @@ def cleanup_expired() -> int:
     finally:
         db.close()
     return removed
+
+
+def start_cleanup_thread(interval_seconds: float = 3600.0) -> threading.Event:
+    """Run retention cleanup in a daemon thread so data expires without a restart."""
+    stop = threading.Event()
+
+    def _loop() -> None:
+        while not stop.wait(interval_seconds):
+            try:
+                removed = cleanup_expired()
+                if removed:
+                    logger.info("Retention cleanup removed %d expired project(s).", removed)
+            except Exception:
+                logger.exception("Retention cleanup failed")
+
+    threading.Thread(target=_loop, daemon=True, name="autodoc-cleanup").start()
+    return stop
 
 
 def _rmtree_force(path: Path) -> None:

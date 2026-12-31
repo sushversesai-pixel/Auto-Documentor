@@ -14,7 +14,7 @@ runner = CliRunner()
 def test_version():
     result = runner.invoke(cli_app, ["--version"])
     assert result.exit_code == 0
-    assert "Auto Documenter 2.0.0" in result.output
+    assert "Auto Documenter 2.0.1" in result.output
 
 
 def test_help():

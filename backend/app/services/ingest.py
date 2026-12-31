@@ -10,11 +10,13 @@ Controls:
 from __future__ import annotations
 
 import io
+import json
 import os
 import re
 import shutil
 import stat
 import subprocess
+import urllib.request
 import zipfile
 from pathlib import Path
 from urllib.parse import urlparse
@@ -24,6 +26,7 @@ from ..core.config import (
     GITHUB_NAME_RE,
     GITHUB_REF_RE,
     Limits,
+    max_github_repo_kb,
 )
 from ..core.config import limits as get_limits
 
@@ -67,11 +70,39 @@ def validate_ref(ref: str | None) -> str | None:
     return ref
 
 
+def github_repo_size_kb(owner: str, repo: str, timeout: float = 5.0) -> int | None:
+    """Best-effort repository size in KB from the public GitHub API.
+
+    Returns None when the lookup fails (rate limit, network error), so the
+    post-download size limits still apply as the fallback control.
+    """
+    request = urllib.request.Request(
+        f"https://api.github.com/repos/{owner}/{repo}",
+        headers={"Accept": "application/vnd.github+json", "User-Agent": "auto-documenter"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:  # nosec B310 - fixed HTTPS host
+            payload = json.loads(response.read(65536).decode("utf-8", errors="replace"))
+    except Exception:
+        return None
+    size = payload.get("size") if isinstance(payload, dict) else None
+    return int(size) if isinstance(size, (int, float)) else None
+
+
 def clone_github(url: str, ref: str | None, dest: Path, lim: Limits | None = None) -> tuple[str, str, str]:
     """Shallow-clone a validated public GitHub repository. Returns (clone_url, owner, repo)."""
     lim = lim or get_limits()
     clone_url, owner, repo = validate_github_url(url)
     ref = validate_ref(ref)
+    # Reject clearly oversized repositories before downloading them. Without this,
+    # an anonymous visitor could pull gigabytes into the small demo instance.
+    max_kb = max_github_repo_kb()
+    size_kb = github_repo_size_kb(owner, repo)
+    if size_kb is not None and size_kb > max_kb:
+        raise IngestError(
+            f"Repository is too large for analysis (limit {max_kb // 1024} MB). Try a smaller repository.",
+            413,
+        )
     if dest.exists():
         shutil.rmtree(dest, ignore_errors=True)
     dest.parent.mkdir(parents=True, exist_ok=True)

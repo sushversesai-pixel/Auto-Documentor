@@ -9,7 +9,7 @@ regeneration with manual edits preserved.
 
 The core works without AI, without an API key and offline after installation.
 
-[![version](https://img.shields.io/badge/version-2.0.0-teal)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-2.0.1-teal)](CHANGELOG.md)
 [![CI](https://github.com/sushversesai-pixel/Auto-Documentor/actions/workflows/ci.yml/badge.svg)](https://github.com/sushversesai-pixel/Auto-Documentor/actions/workflows/ci.yml)
 
 ## Links
