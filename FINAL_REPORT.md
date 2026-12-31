@@ -142,7 +142,7 @@ Unresolved findings and limitations:
 - GitHub repository: <https://github.com/sushversesai-pixel/Auto-Documentor>
 - Pull request: <https://github.com/sushversesai-pixel/Auto-Documentor/pull/1> (merged)
 - Release commit (PR #1 merge, tag `v2.0.0`): `b710ed6927db4af03666b53b2480e02b27ab2715`
-- Final commit on `main`: `368912670ccd9e20153a1048c655a17873ca93a6` (final report and release links)
+- Final commit on `main`: the tip of `main` at the time of reading (the docs commit that adds this report; earlier docs commits `3689126` and `004adbb` add the release links and corrections).
 - Release tag: <https://github.com/sushversesai-pixel/Auto-Documentor/releases/tag/v2.0.0>
 - GitHub Actions CI run on the release commit: <https://github.com/sushversesai-pixel/Auto-Documentor/actions/runs/52962691110>
 - GitHub Pages deployment run on the release commit: <https://github.com/sushversesai-pixel/Auto-Documentor/actions/runs/52962691124>
